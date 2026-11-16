@@ -106,22 +106,36 @@ export interface GroundTruthReceipt {
   /** ISO 8601 Gregorian calendar date, `YYYY-MM-DD`. */
   valueDateIso: string;
   senderName: string;
-  senderAccount: string;
+  /**
+   * Null means the document does not print this field at all, which is a
+   * different claim from "the field is empty". The scorer expects a null
+   * prediction here, counts a non-null one as a fabrication, and a
+   * correctly-predicted null as correct — so the four nullable fields below
+   * are the entire omission and fabrication surface of the corpus.
+   */
+  senderAccount: string | null;
   beneficiaryName: string;
-  beneficiaryAccount: string;
-  /** Compact, upper-case, mod-97 valid. */
+  beneficiaryAccount: string | null;
+  /** Compact, upper-case, mod-97 valid. Always printed. */
   beneficiaryIban: string;
   reference: string;
-  narration: string;
+  narration: string | null;
   /**
    * Which narration mode this document uses. Scored by exact match in
    * `purpose_code` mode and by the judge in `free_text` mode, so the judge's
    * denominator is the free-text subset only and is reported with its own n.
    */
   narrationMode: NarrationMode;
-  /** Canonical order, one entry per label present. */
+  /** Canonical order, one entry per label present. Never empty. */
   fees: GroundTruthFeeLine[];
-  totalFeesMinor: Minor;
+  /**
+   * Null when the document lists the fee lines but prints no total.
+   *
+   * The arithmetic checks still work in that case, because they fall back to
+   * summing the lines — which is the right behaviour anyway: a document that
+   * does not state a total cannot have stated a wrong one.
+   */
+  totalFeesMinor: Minor | null;
   totalDebitedMinor: Minor;
   /** Where the generator rendered each field, in the same convention as above. */
   boxes: Readonly<Record<BoxableField, BoundingBox>>;
