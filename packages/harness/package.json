@@ -14,7 +14,10 @@
     "clean": "rm -rf dist *.tsbuildinfo",
     "corpus:generate": "node dist/cli/generate-corpus.js",
     "corpus:verify": "node dist/cli/verify-corpus.js",
-    "evals": "node dist/cli/run-eval.js"
+    "evals": "node dist/cli/run-eval.js",
+    "evals:baseline": "node dist/cli/run-baseline.js",
+    "holdout:print-sheet": "node dist/cli/holdout.js print-sheet",
+    "holdout:verify": "node dist/cli/holdout.js verify"
   },
   "dependencies": {
     "@google/genai": "3.3.0",

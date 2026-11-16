@@ -19,3 +19,7 @@ packages/harness/.cache/
 packages/harness/corpus/.derived/
 
 .DS_Store
+
+# Regenerable from the corpus; 2.6 MiB of it. The selection manifest beside it
+# IS committed, because it binds the photographs to a specific corpus hash.
+packages/harness/holdout/print-sheet.pdf

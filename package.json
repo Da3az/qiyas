@@ -15,10 +15,13 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "pnpm -r --filter=!@qiyas/harness build",
+    "build": "pnpm -r build",
     "corpus:generate": "pnpm --filter @qiyas/harness corpus:generate",
     "corpus:verify": "pnpm --filter @qiyas/harness corpus:verify",
-    "evals": "pnpm --filter @qiyas/harness evals"
+    "evals": "pnpm --filter @qiyas/harness evals",
+    "evals:baseline": "pnpm --filter @qiyas/harness evals:baseline",
+    "holdout:print-sheet": "pnpm --filter @qiyas/harness holdout:print-sheet",
+    "holdout:verify": "pnpm --filter @qiyas/harness holdout:verify"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
