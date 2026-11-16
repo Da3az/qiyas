@@ -31,6 +31,23 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The glyph-coverage test needs a real browser and is not allowed to
+      # skip: its entire purpose is to catch a silently absent rendering
+      # dependency, and a test that skips when the dependency is missing tests
+      # the opposite of what it claims.
+      - name: Install Chromium
+        run: pnpm --filter @qiyas/harness exec playwright install --with-deps chromium
+
+      # Arabic fonts fail silently. With none installed, Chromium draws
+      # missing-glyph boxes with no error, and the run would produce valid PNG
+      # files, a clean pass, and a near-zero Arabic column blamed on the model.
+      - name: Install fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            fontconfig fonts-noto-core fonts-liberation2 fonts-dejavu-core
+          fc-cache -f
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -45,6 +62,13 @@ jobs:
       # test that reaches for a model fails here rather than silently spending.
       - name: Test
         run: pnpm test
+
+      # The unit suite samples the derived images so it stays fast enough to
+      # run on every save. This re-derives all two hundred, so an image-library
+      # upgrade that changes encoder output fails here rather than quietly
+      # moving what the model sees.
+      - name: Verify the committed corpus
+        run: pnpm corpus:verify
 
       - name: Build
         run: pnpm build

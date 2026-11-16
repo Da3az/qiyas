@@ -12,8 +12,10 @@ coverage/
 packages/harness/.runs/
 packages/harness/.cache/
 
-# Rendered corpus images are committed (see docs/corpus.md) — only the scratch
-# render directory used while generating is ignored.
-packages/harness/corpus/.staging/
+# The clean rendered pages ARE committed: they depend on the browser build and
+# the font binaries, so a regenerating CI would move them on a no-op change.
+# Everything downstream is derived deterministically by the image library and
+# verified against the manifest hashes, so it is not committed.
+packages/harness/corpus/.derived/
 
 .DS_Store
