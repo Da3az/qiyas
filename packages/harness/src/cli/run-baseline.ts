@@ -8,6 +8,7 @@ import { hashValue, shortHash } from '../hash.ts';
 import { EVIDENCE_DIR } from '../paths.ts';
 import { fitMajorityClass, MAJORITY_CLASS_COST_USD } from '../scoring/baseline.ts';
 import { latencySummary, type EvalResult } from '../scoring/eval-result.ts';
+import { toDocumentRow } from '../scoring/document-row.ts';
 import { judgeOrientation } from '../scoring/localisation.ts';
 import {
   aggregate,
@@ -96,6 +97,8 @@ export async function runMajorityClassBaseline(): Promise<EvalResult> {
     metrics,
     interval,
     naiveInterval: naiveBinomialCI(microCorrect, microTotal),
+    // Zero cost per document: the control makes no calls.
+    perDocument: scores.map((s) => toDocumentRow(s, 0)),
     perField: perFieldAccuracy(scores),
     slices: allSlices(scores, manifest.documents),
     orientation: judgeOrientation(scores.map((s) => s.localisation)),

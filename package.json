@@ -21,7 +21,9 @@
     "evals": "pnpm --filter @qiyas/harness evals",
     "evals:baseline": "pnpm --filter @qiyas/harness evals:baseline",
     "holdout:print-sheet": "pnpm --filter @qiyas/harness holdout:print-sheet",
-    "holdout:verify": "pnpm --filter @qiyas/harness holdout:verify"
+    "holdout:verify": "pnpm --filter @qiyas/harness holdout:verify",
+    "evals:pilot": "pnpm --filter @qiyas/harness evals:pilot",
+    "evals:gate": "pnpm --filter @qiyas/harness evals:gate"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

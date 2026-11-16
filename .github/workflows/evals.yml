@@ -1,0 +1,115 @@
+name: evals
+
+# This workflow spends money and needs a credential. Everything that does not
+# lives in ci.yml, which stays runnable on a fork pull request.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Extractor version to run
+        required: true
+        default: v2
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    # Fork pull requests cannot access secrets, so an eval job triggered by one
+    # would fail on a missing credential or — worse — appear to pass having
+    # measured nothing. `pull_request_target` would make the secrets available,
+    # and is never used here: on a public repository it runs the base repo's
+    # secrets against a fork's code, which is a credential-exfiltration
+    # primitive rather than a convenience.
+    #
+    # The honest consequence, which the README states: evals do not run on fork
+    # pull requests.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Rebuild the derived corpus images
+        # Not committed: derived deterministically from the committed renders
+        # and verified against the manifest hashes. Silently falling back to
+        # the clean renders would publish accuracy for a corpus that was never
+        # degraded.
+        run: pnpm corpus:verify
+
+      - name: Run the eval
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # The harness aborts above this, computed from the same recorded
+          # tokens the cost column uses, so a loop bug cannot drain the
+          # account. Deliberately low: a full sweep is well under a dollar, so
+          # anything near this means something is wrong.
+          QIYAS_SPEND_CEILING_USD: '3'
+          QIYAS_CONCURRENCY: '4'
+        run: |
+          VERSION="${{ github.event.inputs.version || 'v2' }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            # Tiered by cost: a reduced smoke eval per pull request, the full
+            # sweep on main and tags only.
+            pnpm evals -- --version="$VERSION" --limit=40
+          else
+            pnpm evals -- --version="$VERSION"
+          fi
+
+      - name: Gate against the stored baseline
+        id: gate
+        continue-on-error: true
+        run: |
+          pnpm --filter @qiyas/harness exec node dist/cli/run-gate.js \
+            --baseline=v2 --candidate=v3 --comment=gate-comment.md
+
+      - name: Post the results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('node:fs');
+            let body;
+            try {
+              body = fs.readFileSync('gate-comment.md', 'utf8');
+            } catch {
+              body = 'The eval gate produced no report; see the job log.';
+            }
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+
+      - name: Keep the evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-${{ github.run_id }}
+          path: docs/evidence/
+          retention-days: 90
+
+      - name: Fail if the gate blocked
+        if: steps.gate.outcome == 'failure'
+        run: |
+          echo "The gate blocked. If this looks spurious, it is a statistics bug:" >&2
+          echo "fix the statistics rather than loosening the threshold. See docs/ci-gate.md." >&2
+          exit 1

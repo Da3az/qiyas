@@ -12,6 +12,22 @@ import type { OrientationVerdict } from './localisation.ts';
  * them carries the provenance header. A number that cannot be traced back to a
  * file of this shape does not go in the table.
  */
+export interface DocumentRow {
+  documentId: string;
+  /** Weighted score, the per-document figure the headline averages. */
+  weighted: number;
+  /** Fabrications on this document, and the opportunities there were. */
+  fabricated: number;
+  fabricationOpportunities: number;
+  /** Omissions on this document, and the fields ground truth actually had. */
+  omitted: number;
+  presentFields: number;
+  localisation: number;
+  costUsd: number;
+  /** Per-field correctness, for a McNemar comparison against another run. */
+  fieldCorrect: Record<string, boolean>;
+}
+
 export interface EvalResult {
   provenance: RunProvenance;
 
@@ -30,6 +46,17 @@ export interface EvalResult {
 
   perField: Record<FieldKey, { accuracy: number; n: number }>;
   slices: Record<SliceDimension, SliceResult[]>;
+
+  /**
+   * One row per document, so a later run can be compared **paired**.
+   *
+   * Pairing eliminates between-document variance entirely — the same document
+   * is on both sides, so whatever makes it hard cancels — and gives several
+   * times the power of comparing two independent intervals at the same N and
+   * the same spend. That is only possible if the per-document detail survives
+   * into the evidence file, so it does.
+   */
+  perDocument: DocumentRow[];
 
   /** Whether the undocumented bbox axis order appears to be wrong. */
   orientation: OrientationVerdict;

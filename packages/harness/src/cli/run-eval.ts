@@ -14,6 +14,7 @@ import {
   type DocumentScore,
 } from '../scoring/score.ts';
 import { allSlices } from '../scoring/slices.ts';
+import { toDocumentRow } from '../scoring/document-row.ts';
 import { clusterBootstrapCI, naiveBinomialCI } from '../scoring/stats.ts';
 import { runEval, type RunOutcome } from '../run/runner.ts';
 import { versionById } from '../versions/index.ts';
@@ -85,6 +86,14 @@ export async function scoreRun(outcome: RunOutcome, versionId: string): Promise<
     }
   }
 
+  // Cost attributed per document, so the gate can compare cost paired. A
+  // routed document pays for both calls, which is exactly the thing the
+  // escalation-rate breakeven is about.
+  const costByDocument = new Map<string, number>();
+  for (const call of outcome.calls) {
+    costByDocument.set(call.documentId, (costByDocument.get(call.documentId) ?? 0) + call.costUsd);
+  }
+
   const byOutcome: Record<string, number> = {};
   for (const call of outcome.calls) byOutcome[call.outcome] = (byOutcome[call.outcome] ?? 0) + 1;
 
@@ -112,6 +121,9 @@ export async function scoreRun(outcome: RunOutcome, versionId: string): Promise<
     metrics,
     interval,
     naiveInterval: naiveBinomialCI(microCorrect, microTotal),
+    perDocument: representative.map((score) =>
+      toDocumentRow(score, costByDocument.get(score.documentId) ?? 0),
+    ),
     perField: perFieldAccuracy(representative),
     slices: allSlices(representative, outcome.manifest.documents),
     orientation: judgeOrientation(representative.map((s) => s.localisation)),
