@@ -7,6 +7,13 @@
     "moduleResolution": "nodenext",
     "moduleDetection": "force",
 
+    // Imports carry an explicit `.ts` extension so Node 26 can run the source
+    // directly with type stripping, and tsc rewrites them to `.js` on emit.
+    // Without the rewrite the two execution paths would need different import
+    // specifiers for the same file.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,

@@ -1,0 +1,7 @@
+dist/
+coverage/
+pnpm-lock.yaml
+packages/harness/corpus/
+packages/harness/holdout/
+docs/evidence/*.json
+**/routeTree.gen.ts

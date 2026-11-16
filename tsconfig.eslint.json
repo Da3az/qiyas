@@ -1,0 +1,17 @@
+{
+  "//": "Typed linting and test typechecking. The build configs exclude test files so that dist/ carries no test code; this one includes everything, so a type error in a test is still a red build.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"],
+    "lib": ["es2024", "dom"],
+    "paths": {
+      "@qiyas/schema": ["./packages/schema/src/index.ts"],
+      "@qiyas/harness": ["./packages/harness/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "*.ts"]
+}
