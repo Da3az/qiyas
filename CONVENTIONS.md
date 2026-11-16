@@ -51,20 +51,20 @@ Every model call persists a record. Persisted, not logged — a figure in the RE
 to be reconstructable from stored rows, and a log line that has rotated away is not
 evidence.
 
-| Field | Note |
-| --- | --- |
-| `inputTokens` | `usageMetadata.promptTokenCount`. **Cache-inclusive.** |
-| `cachedTokens` | `usageMetadata.cachedContentTokenCount` |
-| `outputTokens` | `usageMetadata.candidatesTokenCount` |
-| `thinkingTokens` | `usageMetadata.thoughtsTokenCount`. **Additive to output, not contained in it.** |
-| `finishReason` | classified, see below |
-| `modelId` | the exact pinned id |
-| `thinkingLevel` | always `LOW`; see the profile for why |
-| `mediaResolution` | always `MEDIA_RESOLUTION_HIGH` |
-| `seed` | recorded, not relied on |
-| `promptHash`, `schemaHash`, `profileHash` | content hashes |
-| `latencyMs` | per-request, excluding rate-limit backoff |
-| `attempt` | 1-based |
+| Field                                     | Note                                                                             |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| `inputTokens`                             | `usageMetadata.promptTokenCount`. **Cache-inclusive.**                           |
+| `cachedTokens`                            | `usageMetadata.cachedContentTokenCount`                                          |
+| `outputTokens`                            | `usageMetadata.candidatesTokenCount`                                             |
+| `thinkingTokens`                          | `usageMetadata.thoughtsTokenCount`. **Additive to output, not contained in it.** |
+| `finishReason`                            | classified, see below                                                            |
+| `modelId`                                 | the exact pinned id                                                              |
+| `thinkingLevel`                           | always `LOW`; see the profile for why                                            |
+| `mediaResolution`                         | always `MEDIA_RESOLUTION_HIGH`                                                   |
+| `seed`                                    | recorded, not relied on                                                          |
+| `promptHash`, `schemaHash`, `profileHash` | content hashes                                                                   |
+| `latencyMs`                               | per-request, excluding rate-limit backoff                                        |
+| `attempt`                                 | 1-based                                                                          |
 
 **An absent token field is zero, never missing.** `cachedContentTokenCount` is omitted
 entirely rather than set to `0` when nothing cached, and `candidatesTokenCount` has been
@@ -81,18 +81,18 @@ bill at the output rate.
 `FinishReason` has 24 members in the installed SDK, and they are not interchangeable.
 The classifier maps them onto distinct outcomes:
 
-| Outcome | Finish reasons |
-| --- | --- |
-| `ok` | `STOP` with a non-empty candidate |
-| `truncated` | `MAX_TOKENS` |
-| `continuation` | `CONTINUATION` |
-| `refused` | `SAFETY`, `PROHIBITED_CONTENT`, `BLOCKLIST`, `SPII`, `RECITATION`, `PUP_LIMITED_DISABLED`, `MODEL_ARMOR`, `IMAGE_SAFETY`, `IMAGE_PROHIBITED_CONTENT`, `IMAGE_RECITATION` |
-| `language_refusal` | `LANGUAGE` |
-| `malformed` | `MALFORMED_RESPONSE`, `MALFORMED_FUNCTION_CALL` |
-| `empty` | `STOP` with an empty candidate |
-| `other` | everything else, including an absent finish reason |
+| Outcome            | Finish reasons                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ok`               | `STOP` with a non-empty candidate                                                                                                                                        |
+| `truncated`        | `MAX_TOKENS`                                                                                                                                                             |
+| `continuation`     | `CONTINUATION`                                                                                                                                                           |
+| `refused`          | `SAFETY`, `PROHIBITED_CONTENT`, `BLOCKLIST`, `SPII`, `RECITATION`, `PUP_LIMITED_DISABLED`, `MODEL_ARMOR`, `IMAGE_SAFETY`, `IMAGE_PROHIBITED_CONTENT`, `IMAGE_RECITATION` |
+| `language_refusal` | `LANGUAGE`                                                                                                                                                               |
+| `malformed`        | `MALFORMED_RESPONSE`, `MALFORMED_FUNCTION_CALL`                                                                                                                          |
+| `empty`            | `STOP` with an empty candidate                                                                                                                                           |
+| `other`            | everything else, including an absent finish reason                                                                                                                       |
 
-Three rules follow, and all three come from real failures:
+Five rules follow, and every one of them comes from a real failure:
 
 1. **`STOP` is necessary but not sufficient.** Success and empty are not mutually
    exclusive: `finishReason: STOP` with `parts: [{}]` and zero output tokens has been
