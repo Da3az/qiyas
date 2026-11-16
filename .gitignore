@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+# Harness run output. Published numbers live in docs/evidence/ and are committed;
+# raw per-run scratch is not.
+packages/harness/.runs/
+packages/harness/.cache/
+
+# Rendered corpus images are committed (see docs/corpus.md) — only the scratch
+# render directory used while generating is ignored.
+packages/harness/corpus/.staging/
+
+.DS_Store

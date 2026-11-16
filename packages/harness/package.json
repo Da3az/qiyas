@@ -1,0 +1,26 @@
+{
+  "name": "@qiyas/harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "corpus:generate": "node dist/cli/generate-corpus.js",
+    "corpus:verify": "node dist/cli/verify-corpus.js",
+    "evals": "node dist/cli/run-eval.js"
+  },
+  "dependencies": {
+    "@google/genai": "3.3.0",
+    "@qiyas/schema": "workspace:*",
+    "playwright": "1.65.1",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
+  }
+}

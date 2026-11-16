@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+# Build scripts are opt-in. protobufjs ships a postinstall that only regenerates
+# its own bundled descriptors; it arrives transitively under @google/genai.
+allowBuilds:
+  protobufjs: false
