@@ -144,5 +144,5 @@ Then:
    It checks every filename, that each referenced document is in the selection, that no
    selected document is missing, and reports the interval to expect at the realised n.
 
-The printing and photography steps are tracked in `claude-plans/BLOCKED.md`: they are
+The printing and photography steps are tracked in the README under "What is not run yet": they are
 the one part of this project that a person has to do by hand.

@@ -63,7 +63,8 @@ function JudgePage() {
           <div className="space-y-3 text-sm leading-relaxed text-muted">
             <p>
               Validating the judge needs a human to label a worksheet, and then to re-label a subset
-              after a gap for the ceiling. Both are tracked in <code>claude-plans/BLOCKED.md</code>.
+              after a gap for the ceiling. Both are listed in the repository README under
+              &ldquo;What is not run yet&rdquo;.
             </p>
             <p className="text-ink">
               Until that is done this page shows nothing rather than showing raw agreement on its

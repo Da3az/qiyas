@@ -131,7 +131,7 @@ if (import.meta.main) {
     console.log('');
     console.log(`  No human annotations yet. Worksheet written to:\n    ${worksheet}`);
     console.log('  Label the `label` column PASS or FAIL, save it as annotations.csv in the');
-    console.log('  same directory, and re-run. See docs/judge.md and claude-plans/BLOCKED.md.');
+    console.log('  same directory, and re-run. See docs/judge.md.');
     console.log(file);
     process.exit(0);
   }

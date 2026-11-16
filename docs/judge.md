@@ -161,5 +161,5 @@ Then the human part:
    looking at the first pass, save it as `annotations-second-pass.csv`, and re-run with
    `--ceiling-gap-days=<n>`. That produces the ceiling.
 
-The labelling is tracked in `claude-plans/BLOCKED.md`: along with the holdout
+The labelling is tracked in the README under "What is not run yet": along with the holdout
 photography, it is the other part of this project a person has to do by hand.

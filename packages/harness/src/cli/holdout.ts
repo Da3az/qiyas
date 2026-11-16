@@ -50,7 +50,7 @@ if (import.meta.main) {
   );
 
   if (loaded.photos.length === 0) {
-    console.error('\nNo photographs yet. See claude-plans/BLOCKED.md and docs/holdout.md.');
+    console.error('\nNo photographs yet. See docs/holdout.md.');
     process.exit(1);
   }
 

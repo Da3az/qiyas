@@ -91,7 +91,7 @@ export function resetEnvCache(): void {
 export class MissingApiKeyError extends Error {
   constructor(command: string) {
     super(
-      `${command} needs GEMINI_API_KEY. Put it in .env at the repo root; see claude-plans/BLOCKED.md for how to obtain one and which usage tier the sweeps assume.`,
+      `${command} needs GEMINI_API_KEY. Put it in .env at the repo root; see the README under "What is not run yet" for how to obtain one and which usage tier the sweeps assume.`,
     );
     this.name = 'MissingApiKeyError';
   }

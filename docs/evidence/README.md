@@ -71,4 +71,4 @@ un-interpretable without it:
 | `provider-profile.json` | the frozen profile, serialised canonically, with its hash |
 
 Rows of the results table are added here as each version runs. See
-`claude-plans/BLOCKED.md` for what is waiting on a credential.
+the repository README under "What is not run yet" for what is waiting on a credential.
