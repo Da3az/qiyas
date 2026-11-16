@@ -3,17 +3,33 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    // This project emits nothing, so the extension rewrite is meaningless
+    // here — and leaving it on makes every aliased `@/...` import in the web
+    // package a diagnostic about an emit that never happens.
+    "rewriteRelativeImportExtensions": false,
     "composite": false,
     "declaration": false,
     "declarationMap": false,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "lib": ["es2024", "dom"],
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
     "paths": {
       "@qiyas/schema": ["./packages/schema/src/index.ts"],
       "@qiyas/harness": ["./packages/harness/src/index.ts"],
       "@qiyas/api": ["./packages/api/src/index.ts"],
-      "@qiyas/worker": ["./packages/worker/src/worker.ts"]
+      "@qiyas/worker": ["./packages/worker/src/worker.ts"],
+      "@/*": ["./packages/web/src/*"],
+      "@evidence/*": ["./docs/evidence/*"],
+      "@corpus/*": ["./packages/harness/corpus/*"],
+      "@docs/*": ["./docs/*"]
     }
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "packages/*/*.config.ts", "*.ts"]
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/test/**/*.ts",
+    "packages/*/*.config.ts",
+    "*.ts"
+  ]
 }

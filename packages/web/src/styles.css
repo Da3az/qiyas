@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/*
+ * Right-to-left support is CSS logical properties throughout, so one
+ * stylesheet serves both directions and the Arabic layout is a genuine mirror
+ * rather than a hand-maintained copy that drifts.
+ */
+@theme {
+  --color-ink: oklch(0.21 0.02 255);
+  --color-muted: oklch(0.55 0.02 255);
+  --color-line: oklch(0.92 0.005 255);
+  --color-accent: oklch(0.52 0.11 220);
+  --color-good: oklch(0.58 0.13 155);
+  --color-warn: oklch(0.68 0.15 75);
+  --color-bad: oklch(0.56 0.19 25);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: oklch(0.985 0.002 255);
+  color: var(--color-ink);
+  font-family: ui-sans-serif, system-ui, 'Noto Sans', sans-serif;
+}
+
+/* Arabic text in the corpus browser and playground needs a face that has it. */
+[lang='ar'],
+.ar {
+  font-family: 'Noto Naskh Arabic', 'Noto Sans Arabic', ui-sans-serif, sans-serif;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
