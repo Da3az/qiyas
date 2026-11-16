@@ -255,6 +255,49 @@ document-blind predictor does better. And it is scored through the same comparat
 the same normaliser as every model row — scoring the control more leniently would be the
 easiest possible way to make everything else look good.
 
+## Ambiguous dates — a known, bounded, signed defect in this scorer
+
+An all-numeric date does not identify its field order from the string alone. The
+corpus prints three such styles — `dmy-slash`, `mdy-slash`, `dmy-dot` — listed in
+`AMBIGUOUS_DATE_STYLES`.
+
+**81 of 200** documents use one of them. On **27** the day is 12 or less and differs
+from the month, so the printed string is a valid date under either reading:
+`doc-0000` prints `04/12/2026` and means 12 April 2026.
+
+The prompt asks for the date **exactly as printed**. That is deliberate — resolving the
+calendar inside the model's own decoding puts the conversion somewhere nobody can
+inspect, and the whole point of the locale intervention is that the conversion is a
+named, separately testable step. So the model transcribes the string and the resolution
+happens afterwards, in `parseDateLocale`, which applies one fixed `dmy` convention.
+
+On the 24 `dmy-*` documents that convention matches what was printed and the field
+scores correct. On the **3 `mdy-slash`** documents it does not, and a perfectly correct
+transcription is scored wrong regardless of which model produced it:
+`doc-0000`, `doc-0057`, `doc-0120`.
+
+**Size of the defect.** `valueDate` carries weight 2 of 23, so the ceiling is
+`3/200 × 2/23 = 0.13 points` of weighted field accuracy — an order of magnitude inside
+the ±0.92 half-width on the figure it sits in. Reading the headline could not have
+surfaced it. It was found by enumerating the corpus, which is the argument for
+enumerating the corpus.
+
+**Why it is not fixed.** Both available fixes are worse than the defect:
+
+1. _Pass the generator's declared field order into the scorer._ The scorer would grade
+   using information that is not on the page and that the production service would not
+   have either. The number would rise and mean less.
+2. _Exclude the 27 reversible documents._ That narrows the corpus to the cases the
+   scorer already handles, which is marking your own work.
+
+In production the order comes from a per-tenant locale setting — a configuration input,
+not something recoverable from pixels. The corpus prints one date per document, so
+there is no second date to cross-check against.
+
+The counts, the three document ids, the 0.13-point bound and both directions of the
+comparison are pinned in `packages/harness/src/scoring/ambiguous-dates.test.ts`, so the
+defect cannot drift without failing the build.
+
 ## Reproducing
 
 ```bash
