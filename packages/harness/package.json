@@ -19,7 +19,8 @@
     "holdout:print-sheet": "node dist/cli/holdout.js print-sheet",
     "holdout:verify": "node dist/cli/holdout.js verify",
     "evals:pilot": "node dist/cli/run-pilot.js",
-    "evals:gate": "node dist/cli/run-gate.js"
+    "evals:gate": "node dist/cli/run-gate.js",
+    "evals:judge": "node dist/cli/run-judge.js"
   },
   "dependencies": {
     "@google/genai": "3.3.0",

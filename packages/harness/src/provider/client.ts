@@ -21,8 +21,17 @@ export interface GenerateRequest {
   modelId: ModelId;
   /** Text part of the prompt. */
   prompt: string;
-  /** Page image, sent inline. */
-  image: { data: Buffer; mimeType: string };
+  /**
+   * Page image, sent inline rather than through the Files API.
+   *
+   * Inline because these pages are well under the request size limit, and
+   * because both the Files API (48-hour retention, re-upload required) and
+   * presigned URLs (two open maintainer-reproduced issues, one measured at a
+   * 30% failure rate) add a failure mode this workload does not need.
+   *
+   * Optional: the judge compares two strings and sends no image at all.
+   */
+  image?: { data: Buffer; mimeType: string } | undefined;
   /** Sanitised wire schema, or null for the version that sends none. */
   schema: Record<string, unknown> | null;
   schemaHash: string | null;
@@ -162,12 +171,16 @@ export class ProviderClient {
               // Image first, prompt second. The provider's own guidance for a
               // single image with text is to place the text part after the
               // image.
-              {
-                inlineData: {
-                  data: request.image.data.toString('base64'),
-                  mimeType: request.image.mimeType,
-                },
-              },
+              ...(request.image === undefined
+                ? []
+                : [
+                    {
+                      inlineData: {
+                        data: request.image.data.toString('base64'),
+                        mimeType: request.image.mimeType,
+                      },
+                    },
+                  ]),
               { text: request.prompt },
             ],
           },

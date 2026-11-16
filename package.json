@@ -23,7 +23,8 @@
     "holdout:print-sheet": "pnpm --filter @qiyas/harness holdout:print-sheet",
     "holdout:verify": "pnpm --filter @qiyas/harness holdout:verify",
     "evals:pilot": "pnpm --filter @qiyas/harness evals:pilot",
-    "evals:gate": "pnpm --filter @qiyas/harness evals:gate"
+    "evals:gate": "pnpm --filter @qiyas/harness evals:gate",
+    "evals:judge": "pnpm --filter @qiyas/harness evals:judge"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
