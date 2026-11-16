@@ -244,6 +244,32 @@ export const LOCALE_NUMERIC_CHAIN: readonly StepName[] = [
   'trim',
 ];
 
+/**
+ * The v2 chain for dates, which are **not** numbers.
+ *
+ * Dates get their own chain because the numeric chain strips ASCII spaces as
+ * grouping separators, and that destroys every month-name form: `25 رمضان 1447`
+ * becomes `25رمضان1447`, which no parser can read. The first version of this
+ * code routed dates through the numeric chain and silently scored every
+ * Arabic-month and Hijri date as wrong — a bug that would have looked exactly
+ * like the model failing on Arabic dates.
+ *
+ * Digits are still converted, because the date parser expects Western digits
+ * and keeping that as one named step means it is separately testable.
+ */
+export const LOCALE_DATE_CHAIN: readonly StepName[] = [
+  'stripBidiControls',
+  'arabicIndicDigitsToWestern',
+  'arabicPresentationForms',
+  'stripTatweel',
+  'stripArabicDiacritics',
+  'trim',
+  'collapseWhitespace',
+];
+
+/** What a twenty-minute implementation does to a date: nothing. */
+export const NAIVE_DATE_CHAIN: readonly StepName[] = ['trim', 'collapseWhitespace'];
+
 /** The v2 chain for IBANs, account numbers and reference codes. */
 export const LOCALE_IDENTIFIER_CHAIN: readonly StepName[] = [
   'arabicPresentationForms',

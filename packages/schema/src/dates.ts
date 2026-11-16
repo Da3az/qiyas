@@ -237,6 +237,22 @@ export function parseDateNaive(input: string): string | null {
   return isValidIsoDate(s) ? s : null;
 }
 
+/**
+ * The Hijri era marker, as printed and as it survives normalisation.
+ *
+ * The marker is `هـ` — ha followed by **tatweel** (U+0640). The locale chain
+ * strips tatweel, correctly, because it is a pure justification glyph inside
+ * words. That leaves a bare `ه`, so matching only the two-character form would
+ * read every normalised Hijri date as Gregorian and resolve it to a year in
+ * the fifteenth century. Both forms are accepted, but only as a standalone
+ * token: `ه` is an ordinary letter and matching it anywhere would strip
+ * letters out of month names.
+ */
+const HIJRI_MARKER_PATTERN = '(?:^|\\s)\u0647\u0640?(?=\\s|$)|\u0647\u062c\u0631\u064a|\\bAH\\b';
+/** Separate instances: a `g`-flagged regex carries `lastIndex` across `test` calls. */
+const HIJRI_MARKER_TEST_RE = new RegExp(HIJRI_MARKER_PATTERN, 'u');
+const HIJRI_MARKER_RE = new RegExp(HIJRI_MARKER_PATTERN, 'gu');
+
 export interface LocaleDateParseOptions {
   /**
    * Which order to assume for an all-numeric ambiguous date. Declared per
@@ -263,8 +279,8 @@ export function parseDateLocale(
 
   if (isValidIsoDate(s)) return s;
 
-  const isHijri = /هـ|هجري|AH\b/u.test(s);
-  const stripped = s.replace(/هـ|هجري|AH\b/gu, '').trim();
+  const isHijri = HIJRI_MARKER_TEST_RE.test(s);
+  const stripped = s.replace(HIJRI_MARKER_RE, ' ').replace(/\s+/gu, ' ').trim();
 
   // Numeric forms: d/m/y, m/d/y, d.m.y, d-m-y.
   const numeric = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})$/u.exec(stripped);

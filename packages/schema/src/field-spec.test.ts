@@ -132,7 +132,7 @@ describe('normalisers', () => {
   it('differs between the naive and locale normalisers for every family', () => {
     // If a family happened to be identical under both, v2 would be a no-op for
     // those fields and the slice table would be misleading about what moved.
-    for (const family of ['text', 'numeric', 'identifier'] as const) {
+    for (const family of ['text', 'numeric', 'identifier', 'date'] as const) {
       expect(NAIVE_NORMALISER.chains[family]).not.toEqual(LOCALE_NORMALISER.chains[family]);
     }
   });

@@ -1,8 +1,10 @@
 import type { StepName } from './normalise.ts';
 import {
+  LOCALE_DATE_CHAIN,
   LOCALE_IDENTIFIER_CHAIN,
   LOCALE_NUMERIC_CHAIN,
   LOCALE_TEXT_CHAIN,
+  NAIVE_DATE_CHAIN,
   NAIVE_IDENTIFIER_CHAIN,
   NAIVE_NUMERIC_CHAIN,
   NAIVE_TEXT_CHAIN,
@@ -78,7 +80,7 @@ export type ComparatorName =
  * chosen by the extractor version, so v0 and v2 can differ without the scorer
  * changing.
  */
-export type NormalisationFamily = 'text' | 'numeric' | 'identifier';
+export type NormalisationFamily = 'text' | 'numeric' | 'identifier' | 'date';
 
 export interface FieldSpec {
   key: FieldKey;
@@ -154,7 +156,9 @@ export const FIELD_SPEC: Readonly<Record<FieldKey, FieldSpec>> = {
   valueDate: spec({
     key: 'valueDate',
     comparator: 'date',
-    normalisationFamily: 'numeric',
+    // Not 'numeric': the numeric chain strips ASCII spaces as grouping
+    // separators, which turns "25 رمضان 1447" into something no parser reads.
+    normalisationFamily: 'date',
     tolerance: 0,
     required: true,
     hallucinationEligible: false,
@@ -311,6 +315,28 @@ export const HALLUCINATION_ELIGIBLE_FIELDS: readonly FieldKey[] = FIELD_SPECS.fi
 export interface Normaliser {
   id: string;
   chains: Readonly<Record<NormalisationFamily, readonly StepName[]>>;
+  /**
+   * How a printed date is resolved to a canonical ISO Gregorian date.
+   *
+   * Parsing is normalisation, so it belongs to the version, not to the
+   * comparator. The first version of this code put the character chain under
+   * the version but left date parsing in the scorer, which meant the naive
+   * version read Hijri and Arabic-month dates perfectly — and v2's date work
+   * would have measured as zero improvement for no reason other than a
+   * misplaced responsibility.
+   *
+   * `iso-only` is what a twenty-minute implementation does: accept
+   * `YYYY-MM-DD`, give up on everything else.
+   */
+  dateParser: 'iso-only' | 'locale';
+  /**
+   * How printed currency text is resolved to an ISO 4217 code.
+   *
+   * `code-only` accepts a three-letter code and nothing else. `lexicon` maps
+   * written names in both languages. Same reasoning as above: a naive
+   * implementation does not ship a bilingual currency lexicon.
+   */
+  currencyResolution: 'code-only' | 'lexicon';
 }
 
 /** v0 and v1: what a twenty-minute implementation does. */
@@ -320,7 +346,10 @@ export const NAIVE_NORMALISER: Normaliser = {
     text: NAIVE_TEXT_CHAIN,
     numeric: NAIVE_NUMERIC_CHAIN,
     identifier: NAIVE_IDENTIFIER_CHAIN,
+    date: NAIVE_DATE_CHAIN,
   },
+  dateParser: 'iso-only',
+  currencyResolution: 'code-only',
 };
 
 /** v2 onward. */
@@ -330,7 +359,10 @@ export const LOCALE_NORMALISER: Normaliser = {
     text: LOCALE_TEXT_CHAIN,
     numeric: LOCALE_NUMERIC_CHAIN,
     identifier: LOCALE_IDENTIFIER_CHAIN,
+    date: LOCALE_DATE_CHAIN,
   },
+  dateParser: 'locale',
+  currencyResolution: 'lexicon',
 };
 
 export function chainFor(normaliser: Normaliser, spec_: FieldSpec): readonly StepName[] {
