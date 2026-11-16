@@ -1,4 +1,17 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/schema" }, { "path": "./packages/harness" }]
+  "references": [
+    {
+      "path": "./packages/schema"
+    },
+    {
+      "path": "./packages/harness"
+    },
+    {
+      "path": "./packages/api"
+    },
+    {
+      "path": "./packages/worker"
+    }
+  ]
 }

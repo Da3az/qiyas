@@ -4,4 +4,13 @@ packages:
 # Build scripts are opt-in. protobufjs ships a postinstall that only regenerates
 # its own bundled descriptors; it arrives transitively under @google/genai.
 allowBuilds:
+  esbuild: true
+  msgpackr-extract: false
   protobufjs: false
+
+# pnpm holds back packages published very recently as a supply-chain measure.
+# @trpc/server 11.28.3 is excluded because it is the current release of a
+# first-party dependency we pin exactly; the exclusion is recorded here rather
+# than the policy being disabled wholesale.
+minimumReleaseAgeExclude:
+  - '@trpc/server@11.28.3'

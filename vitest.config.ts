@@ -10,6 +10,7 @@ export default defineConfig({
       // step and a stale dist cannot make a failing test pass.
       '@qiyas/schema': r('./packages/schema/src/index.ts'),
       '@qiyas/harness': r('./packages/harness/src/index.ts'),
+      '@qiyas/api': r('./packages/api/src/index.ts'),
     },
   },
   test: {

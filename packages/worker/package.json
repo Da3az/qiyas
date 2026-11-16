@@ -1,0 +1,23 @@
+{
+  "name": "@qiyas/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "start": "node --env-file=../../.env dist/worker.js"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@qiyas/api": "workspace:*",
+    "@qiyas/harness": "workspace:*",
+    "@qiyas/schema": "workspace:*",
+    "bullmq": "6.7.6",
+    "drizzle-orm": "0.45.4",
+    "ioredis": "6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6"
+  }
+}

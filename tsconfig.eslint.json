@@ -10,8 +10,10 @@
     "lib": ["es2024", "dom"],
     "paths": {
       "@qiyas/schema": ["./packages/schema/src/index.ts"],
-      "@qiyas/harness": ["./packages/harness/src/index.ts"]
+      "@qiyas/harness": ["./packages/harness/src/index.ts"],
+      "@qiyas/api": ["./packages/api/src/index.ts"],
+      "@qiyas/worker": ["./packages/worker/src/worker.ts"]
     }
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "*.ts"]
+  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "packages/*/*.config.ts", "*.ts"]
 }

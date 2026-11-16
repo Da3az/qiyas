@@ -54,7 +54,7 @@ export default tseslint.config(
   },
   {
     // CLI entry points are the one place a process may write to stdout.
-    files: ['packages/*/src/cli/**/*.ts'],
+    files: ['packages/*/src/cli/**/*.ts', 'packages/*/src/db/migrate.ts'],
     rules: { 'no-console': 'off' },
   },
   {

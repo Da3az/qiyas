@@ -1,0 +1,65 @@
+# Local dependencies for the service.
+#
+# Ports are deliberately non-default: 5460 and 6390 rather than 5432 and 6379.
+# Other containers on a developer machine routinely hold the defaults, and a
+# service that silently connects to someone else's database is a worse failure
+# than one that refuses to start.
+services:
+  postgres:
+    image: postgres:18.6-trixie
+    container_name: qiyas-postgres
+    environment:
+      POSTGRES_USER: qiyas
+      POSTGRES_PASSWORD: qiyas
+      POSTGRES_DB: qiyas
+    ports: ['5460:5432']
+    volumes: ['qiyas-pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U qiyas -d qiyas']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    command:
+      # Small-box settings. Two processes connect — the API and the worker —
+      # so the connection budget is shared rather than assumed.
+      - postgres
+      - -c
+      - shared_buffers=192MB
+      - -c
+      - max_connections=50
+      - -c
+      - work_mem=6MB
+
+  redis:
+    image: redis:8.8.4-trixie
+    container_name: qiyas-redis
+    ports: ['6390:6379']
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes: ['qiyas-redisdata:/data']
+
+  # S3-compatible object storage. The same code runs against S3, R2 or B2 in a
+  # deployment, so the target is a config change rather than a code change.
+  minio:
+    image: minio/minio:RELEASE.2026-10-28T06-21-50Z
+    container_name: qiyas-minio
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: qiyas
+      MINIO_ROOT_PASSWORD: qiyas-local-secret
+    ports: ['9100:9000', '9101:9001']
+    volumes: ['qiyas-miniodata:/data']
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  qiyas-pgdata:
+  qiyas-redisdata:
+  qiyas-miniodata:
