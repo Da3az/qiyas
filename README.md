@@ -168,14 +168,29 @@ independent signals is how a confidence number gets inflated for free.
 
 ## Cost, caching, and the escalation breakeven
 
-**The caching result is negative, and it is in the table as a negative.** Explicit
-caching is not available on this configuration: `gemini-4-hydrogen` supports **implicit
-caching only**, the implicit cache requires a **shared prefix of at least 4,096 tokens**
-to engage at all, and a response schema **cannot be cached**. A single-page extraction
-prompt does not reach that prefix length. So the cache-hit path is reported with
-`cachedTokens` in every call record, and the expected value of that column on this
-workload is zero. Reporting a caching _win_ here would have required either a prompt
-padded to game the threshold or a cache that never engaged being described as if it had.
+**The caching result is negative, and it is in the table as a negative.** Three
+independent reasons, each sufficient on its own:
+
+1. `gemini-4-hydrogen` supports **implicit caching only** — there is no explicit cache
+   handle to create on the strong model.
+2. The implicit cache needs a **shared prefix of at least 4,096 tokens**, and a response
+   schema **cannot be cached** at all.
+3. **The shared prefix across documents is zero tokens**, because the request puts the
+   **page image first and the prompt text second**. The provider's own guidance for a
+   single image with text is that ordering, and it is kept — so the very first token of
+   every request differs, and no prefix cache can engage no matter how long the prompt
+   gets.
+
+Point 3 is the decisive one and it is a genuine trade-off rather than an oversight: the
+ordering that the provider recommends for accuracy is the ordering that makes prefix
+caching structurally impossible. Moving the prompt first, or into a `systemInstruction`,
+would create a cacheable prefix — and would change the thing being measured in the same
+commit as the thing being optimised, which is the bundled intervention this whole table
+is built to avoid. If caching is ever worth a row, it gets its own row.
+
+So `cachedTokens` is recorded on every call and its expected value on this workload is
+zero. Reporting a caching _win_ here would have required either a prompt padded to clear
+the threshold or a cache that never engaged being described as though it had.
 
 Note also that `promptTokenCount` from this provider is **cache-inclusive** and
 `cachedContentTokenCount` is **omitted entirely when it is zero** — so a naive cost
@@ -275,6 +290,26 @@ and reports the ICC, which is what turns "we should run more documents" into a n
 pnpm evals:pilot      # variance components, ICC, per-metric MDE, requiredDocuments
 pnpm evals:gate       # paired bootstrap + exact-binomial McNemar + Holm
 ```
+
+### What CI actually runs, and what it does not
+
+Two workflows, split on whether they can spend money.
+
+`ci.yml` needs **no secret**, so it runs on a fork pull request: typecheck, lint,
+format, the test suite with the network disabled, a full re-derivation of all 200 corpus
+images against the committed hashes, and the build. It installs Chromium and Noto fonts
+rather than skipping the glyph-coverage test — a test that skips when its dependency is
+missing tests the opposite of what it claims, and an Arabic page rendered in tofu boxes
+produces valid PNGs, a clean pass and a near-zero Arabic column blamed on the model.
+
+`evals.yml` needs the credential, so **it does not run on fork pull requests.** That is
+a real gap in the protection and is stated rather than papered over: the alternative is
+`pull_request_target`, which on a public repository runs the base repository's secrets
+against a fork's code, and that is a credential-exfiltration primitive rather than a
+convenience. Inside the workflow, a pull request gets a reduced **40-document smoke
+eval** and only `main` and tags get the full sweep. A 40-document run is **not a
+publishable row** — the CLI prints a warning saying so, and the provenance header
+records `n`, so a smoke number cannot be mistaken for a table entry.
 
 ## The judge, and what a judge number has to carry
 

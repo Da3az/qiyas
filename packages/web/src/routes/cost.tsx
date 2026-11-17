@@ -154,8 +154,8 @@ function CostPage() {
         <div className="space-y-3 text-sm leading-relaxed text-muted">
           <p>
             This section exists to publish a result whichever way it comes out, including a negative
-            one. Four things were established from the provider&rsquo;s own documentation before any
-            measurement:
+            one. Five things were established before any measurement — four from the
+            provider&rsquo;s own documentation, and one from the shape of this request:
           </p>
           <ul className="list-disc space-y-1.5 ps-5">
             <li>
@@ -169,8 +169,19 @@ function CostPage() {
               <strong className="text-ink">
                 The implicit cache has a minimum prefix of 4,096 tokens
               </strong>{' '}
-              on that model family. A page image plus this prompt is well under that, so there is
-              nothing for it to cache and the request succeeds silently either way.
+              on that model family, and the request succeeds silently whether or not it clears the
+              floor.
+            </li>
+            <li>
+              <strong className="text-ink">
+                The shared prefix across documents is zero tokens either way.
+              </strong>{' '}
+              The request sends the page image first and the prompt text second, which is the
+              provider&rsquo;s own guidance for a single image with text. So the first token of
+              every request differs and no prefix cache can engage, however long the prompt grows.
+              Moving the prompt first — or into a system instruction — would create a cacheable
+              prefix and would change what is being measured in the same step as what is being
+              optimised.
             </li>
             <li>
               <strong className="text-ink">The response schema cannot be cached.</strong> The
