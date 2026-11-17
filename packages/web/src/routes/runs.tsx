@@ -79,11 +79,12 @@ function RunDetail() {
         <>
           <Card className="mb-6">
             <div className="grid gap-5 md:grid-cols-4">
-              <Stat label="status" value={data.job.status} />
-              <Stat label="version" value={data.job.version} />
+              <Stat label="status" value={data.job.status} intervalOmitted="a job's state" />
+              <Stat label="version" value={data.job.version} intervalOmitted="an identifier" />
               <Stat
                 label="total cost"
                 value={cost(data.extraction?.costUsd ?? 0)}
+                intervalOmitted="the exact billed amount for this job"
                 note={`${data.calls.length} call(s)`}
               />
               <Stat
@@ -93,6 +94,7 @@ function RunDetail() {
                     ? '—'
                     : `${data.extraction.independentChecksPassed}/${data.extraction.independentChecksApplicable}`
                 }
+                intervalOmitted="a count for this document"
                 note="pairwise variable-disjoint"
               />
             </div>

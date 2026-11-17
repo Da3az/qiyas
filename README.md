@@ -466,6 +466,15 @@ and it earns its place by being the thing that makes a retry observable.
 and no credential running — which is also what makes them checkable by someone who has
 only cloned the repository.
 
+**A bare number does not compile.** The `Stat` component's props are a union: either
+pass `interval`, or pass `intervalOmitted` with the reason there is none. Passing
+neither is a type error, so forgetting an interval is not a thing that can happen
+quietly. And `intervalOmitted` is **rendered** — the page shows `no interval — a
+recorded duration` in the slot an interval would occupy, so the escape hatch costs a
+visible line of prose every time it is used. That is what keeps it from becoming the
+default. 4 of the 21 statistics on the dashboard carry a real interval; the other 17
+each say on the page why they do not.
+
 ## Reproducing every number
 
 One command per published figure. Nothing in the table is produced by a path not

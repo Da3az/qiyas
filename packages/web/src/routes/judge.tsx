@@ -79,9 +79,14 @@ function JudgePage() {
               <Stat
                 label="base rate"
                 value={percent(evidence.agreement.baseRate)}
+                intervalOmitted="the annotator's own pass share, not an estimate of one"
                 note="share the human passed"
               />
-              <Stat label="raw agreement" value={percent(evidence.agreement.rawAgreement)} />
+              <Stat
+                label="raw agreement"
+                value={percent(evidence.agreement.rawAgreement)}
+                intervalOmitted="shown only beside the chance-corrected figures"
+              />
               <Stat
                 label="Cohen's κ"
                 value={evidence.agreement.cohensKappa.point.toFixed(3)}
@@ -114,6 +119,7 @@ function JudgePage() {
                   <Stat
                     label="annotator against themselves"
                     value={evidence.ceiling.gwetAC1.point.toFixed(3)}
+                    intervalOmitted="the ceiling is a single re-labelled subset"
                     note={`AC1 over ${evidence.ceiling.n} items`}
                   />
                   <Stat
@@ -128,6 +134,7 @@ function JudgePage() {
                         ? 'warn'
                         : 'neutral'
                     }
+                    intervalOmitted="a recorded duration"
                     note="a same-day relabel measures memory, not ambiguity"
                   />
                   <Stat
@@ -138,6 +145,7 @@ function JudgePage() {
                         : evidence.agreement.cohensKappa.point
                       ).toFixed(3) + ` / ${evidence.ceiling.gwetAC1.point.toFixed(3)}`
                     }
+                    intervalOmitted="two point estimates side by side; each interval is above"
                   />
                 </div>
                 <p className="mt-4 text-xs leading-relaxed text-muted">

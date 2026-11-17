@@ -174,17 +174,20 @@ function Dashboard() {
               <Stat
                 label="unweighted"
                 value={percent(e.metrics.unweightedFieldAccuracy)}
+                intervalOmitted="only the weighted figure is bootstrapped"
                 note="every field worth 1"
               />
               <Stat
                 label="micro"
                 value={percent(e.metrics.microFieldAccuracy)}
+                interval={`±${e.naiveInterval.halfWidthPoints.toFixed(1)} points, naive binomial`}
                 note="all comparisons pooled"
               />
               <Stat
                 label="plausible substitutions"
                 value={percent(e.metrics.plausibleSubstitutionRate)}
                 tone={e.metrics.plausibleSubstitutionRate > 0.05 ? 'warn' : 'neutral'}
+                intervalOmitted="a rate over field comparisons, not bootstrapped"
                 note="wrong, but reads clean"
               />
             </div>

@@ -115,11 +115,20 @@ function CostPage() {
           </p>
         ) : (
           <div className="grid gap-5 md:grid-cols-3">
-            <Stat label="strong-model cost per document" value={cost(strong.cost.perDocumentUsd)} />
-            <Stat label="routed cost per document" value={cost(routed.cost.perDocumentUsd)} />
+            <Stat
+              label="strong-model cost per document"
+              value={cost(strong.cost.perDocumentUsd)}
+              intervalOmitted="a mean of exact billed amounts"
+            />
+            <Stat
+              label="routed cost per document"
+              value={cost(routed.cost.perDocumentUsd)}
+              intervalOmitted="a mean of exact billed amounts"
+            />
             <Stat
               label="breakeven escalation rate"
               value={percent(breakeven(routed.cost.perDocumentUsd, strong.cost.perDocumentUsd))}
+              intervalOmitted="derived from published prices, not measured"
               note="above this, routing costs more than not routing"
             />
           </div>

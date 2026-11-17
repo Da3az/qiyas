@@ -45,23 +45,31 @@ export function Card({
 /**
  * A statistic and its interval, rendered together.
  *
- * There is no variant that renders the value alone. A point estimate without
- * its interval is the thing this project exists to stop publishing, and the
- * easiest way to keep that true is to make the component incapable of it.
+ * There is no variant that renders a bare value. A point estimate without its
+ * interval is the thing this project exists to stop publishing, so the props
+ * are a union: either pass `interval`, or pass `intervalOmitted` saying why
+ * there is none. Omitting both does not compile.
+ *
+ * `intervalOmitted` is rendered, not swallowed. A reader sees "no interval —
+ * a recorded duration" in the slot where an interval would go, which is the
+ * difference between a stated absence and a silent one. Making the escape
+ * hatch visible is what stops it from becoming the default.
  */
+type StatProps = {
+  label: string;
+  value: string;
+  note?: string;
+  tone?: 'neutral' | 'good' | 'warn' | 'bad';
+} & ({ interval: string; intervalOmitted?: never } | { interval?: never; intervalOmitted: string });
+
 export function Stat({
   label,
   value,
   interval,
+  intervalOmitted,
   note,
   tone = 'neutral',
-}: {
-  label: string;
-  value: string;
-  interval?: string;
-  note?: string;
-  tone?: 'neutral' | 'good' | 'warn' | 'bad';
-}) {
+}: StatProps) {
   const toneClass =
     tone === 'good'
       ? 'text-good'
@@ -76,7 +84,9 @@ export function Stat({
       <div className={cn('tabular mt-1 text-2xl font-semibold tracking-tight', toneClass)}>
         {value}
       </div>
-      {interval === undefined ? null : (
+      {interval === undefined ? (
+        <div className="mt-0.5 text-xs text-muted/70 italic">no interval — {intervalOmitted}</div>
+      ) : (
         <div className="tabular mt-0.5 text-xs text-muted">{interval}</div>
       )}
       {note === undefined ? null : <div className="mt-1 text-xs text-muted">{note}</div>}

@@ -186,15 +186,18 @@ function Calibration() {
               <Stat
                 label="mean IoU, declared convention"
                 value={latest.orientation.meanIou.toFixed(3)}
+                intervalOmitted="IoU is not bootstrapped; it is read against its transpose"
               />
               <Stat
                 label="mean IoU, transposed"
                 value={latest.orientation.meanTransposedIou.toFixed(3)}
+                intervalOmitted="the comparison figure, on the same unbootstrapped basis"
               />
               <Stat
                 label="verdict"
                 value={latest.orientation.conventionLikelyWrong ? 'flagged' : 'consistent'}
                 tone={latest.orientation.conventionLikelyWrong ? 'bad' : 'good'}
+                intervalOmitted="a comparison of the two figures beside it"
               />
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted">
