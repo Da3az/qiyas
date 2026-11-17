@@ -100,9 +100,17 @@ with an artifact of our own corpus rather than a property of the model. A test a
 they never appear.
 
 **Dates.** ISO, `dd/mm/yyyy`, `dd.mm.yyyy`, `mm/dd/yyyy`, written month names in both
-languages, and Hijri. The `mm/dd/yyyy` style is tagged ambiguous and sliced separately,
-because `03/04/2026` is two different dates and a model resolving it by convention is
-right about half the time — that is our generator's ambiguity, not the model's error.
+languages, and Hijri. **All three all-numeric styles are ambiguous**, not just
+`mm/dd/yyyy`: `03/04/2026` is two different dates whichever convention printed it, and
+`AMBIGUOUS_DATE_STYLES` lists all three. They are sliced separately by `dateStyle` so
+the ambiguous subset can be read on its own.
+
+The prompt asks for the date exactly as printed, so the model is not resolving the
+order at all — the scorer is, with one fixed `dmy` assumption. That assumption is wrong
+by construction on 3 documents, and those 3 are scored wrong no matter what any model
+returns. This is our generator's ambiguity interacting with our scorer's convention,
+not the model's error, and it is quantified in
+[evals.md § Ambiguous dates](evals.md#ambiguous-dates--a-known-bounded-signed-defect-in-this-scorer).
 
 **Absence.** The sender account, beneficiary account, narration and total-fees line are
 each omitted on a declared fraction of documents. Without that, every non-null answer
