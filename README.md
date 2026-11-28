@@ -13,7 +13,7 @@ publishing it bare is the thing this repository exists not to do.
 | Version            | Intervention (the single change)                                 | Synthetic accuracy (n=200) | Holdout accuracy (n=25)  | Cost / doc | Escalation | Reproduce                    |
 | ------------------ | ---------------------------------------------------------------- | -------------------------- | ------------------------ | ---------- | ---------- | ---------------------------- |
 | **majority-class** | never looks at the document; zero model calls                    | **10.0% ± 0.9**            | not run — unphotographed | $0.0000    | —          | `pnpm evals:baseline`        |
-| **v0** naive       | prose prompt, no schema, no validation, no locale handling       | not run — no credential    | not run — no credential  | not run    | —          | `pnpm evals -- --version=v0` |
+| **v0** naive       | prose prompt, no schema, no validation, no locale handling       | **79.0% ± 2.7**            | not run — no credential  | $0.0118    | —          | `pnpm evals -- --version=v0` |
 | **v1** constrained | **+** sanitised response schema and local validation             | not run — no credential    | not run — no credential  | not run    | —          | `pnpm evals -- --version=v1` |
 | **v2** locale      | **+** locale normalisation chain, Hijri dates, currency lexicon  | not run — no credential    | not run — no credential  | not run    | —          | `pnpm evals -- --version=v2` |
 | **v3** routed      | **+** cheap model first, escalating on a failed model-free check | not run — no credential    | not run — no credential  | not run    | not run    | `pnpm evals -- --version=v3` |
